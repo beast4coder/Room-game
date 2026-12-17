@@ -31,28 +31,53 @@ class Game():
     def create_rooms(self):
         """ Create all the rooms and link their exits together. """
         # create the rooms
-        outside = Room("outside the main entrance of the university")
-        theater = Room("in a lecture theater")
-        pub = Room("in the campus pub")
-        lab = Room("in a computing lab")
-        office = Room("in the computing admin office")
+        house = Room("in the house with your mother. You can see the garden through the backdoor")
+        patio = Room("on the patio. The garden feels bigger out here.")
+        lawn = Room("on the lawn. The grass is tall and wet, it's like navigating through a jungle!")
+        green_house = Room("in the greenhouse. It's hot and humid. It doesn't seem like it's been tended in a long time. Most vegetables are rotting, the carrots look tiny, only the lettuce is untouched and it's barely enough to feed a rabbit.")
+        tool_shed = Room("in at the new tool shed. It's locked. You remember your dad struggling to build that hose pipe on the wall. He always came in drenched.")
+        pond = Room("by the pond. The water has stopped flowing. It's green and murky. I bet the frogs love it though.")
+        fountain = Room("by the fountain. The water is flowing, but it's splashing everywhere. It looks like something is blocking the water from flowing properly.")
+        fire_pit = Room("by the fire pit. Piled up with old paper and cardboard. They look like they'd go up in flames in no time.")
+        wood_shed = Room("by the wood shed. It's got kindling, cut logs and large logs dad never cut. He always brought home more than he could use.")
+        #overgrown_patch ?? tbd
+        old_shed = Room("finally by the old shed. It's locked. And the lock looks out of reach.")
+        
         
         # initialise room exits
-        outside.set_exit("east", theater)
-        outside.set_exit("south", lab)
-        outside.set_exit("west", pub)
-
-        theater.set_exit("west", outside)
-
-        pub.set_exit("east", outside)
-
-        lab.set_exit("north", outside)
-        lab.set_exit("east", office)
-
-        office.set_exit("west", lab)
-
+        house.set_exit("north", patio)
+        
+        patio.set_exit("north", lawn)
+        patio.set_exit("south", house)
+        patio.set_exit("east", tool_shed)
+        patio.set_exit("west", pond)
+        
+        lawn.set_exit("north", green_house)
+        lawn.set_exit("south", patio)
+        #lawn.set_exit("east", overgrown_patch)
+        lawn.set_exit("west", fire_pit)
+        
+        green_house.set_exit("south", lawn)
+        
+        tool_shed.set_exit("west", patio)
+        
+        pond.set_exit("east", patio)
+        pond.set_exit("west", fountain)
+        
+        fountain.set_exit("east", pond)
+        
+        fire_pit.set_exit("east", lawn)
+        fire_pit.set_exit("west", wood_shed)
+        
+        wood_shed.set_exit("east", fire_pit)
+        
+        #overgrown_patch.set_exit("west", lawn)
+        #overgrown_patch.set_exit("south", old_shed)
+        
+        #old_shed.set_exit("north", overgrown_patch)
+        
         self.__previous_room = None
-        self.__current_room = outside;  # start game outside
+        self.__current_room = house
         
         # create the player
         self.__player = Player()

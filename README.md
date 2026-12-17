@@ -82,6 +82,7 @@ JGA has an easy setting and a hard setting, for those who want a true navigation
   - Neighbours:
     - North: Green house
     - East: 
+    - South: Patio
     - West: Fire pit
 - Green house
   - In a rotting state when entering. the carrots look so tiny, the lettuce looks like the only salvagable vegetable
@@ -221,7 +222,6 @@ This is a 'cosmetic' issue and doesn't actually affect the game's functionality.
 # Dev notes
 
 order of things to implement
-- player class with inventory and health
 - map layout/ room delaraction
 - room function, e.g. rooms specific events and items (not including encounters)
 - enemy class
