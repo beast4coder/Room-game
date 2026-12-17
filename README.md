@@ -143,12 +143,84 @@ JGA has an easy setting and a hard setting, for those who want a true navigation
 
 ## Discovered Bugs
 
-hopefully none cause ur the best
+### Command word order
+
+Commit #1
+
+On class CommandWords, when the object is created in the constructor (some command words are commented as implementation of them is scheduled for future development at the time of this bug log):
+
+```python
+def __init__(self):
+        """ Constructor - initialise the command words """
+        self.__valid_commands = {
+            "go",
+            "quit",
+            "help",
+            #"save",
+            #"load",
+            "inventory",
+            "take",
+            "use",
+            "fight",
+            "flee",
+            #"stats",
+            #"difficulty",
+        }
+```
+
+Upon calling the show all method
+
+```python
+def show_all(self):
+        for command in self.__valid_commands:
+            print( command + " ", end="" )
+        print()
+```
+The command words come out in seemingly random orders per game instance, but consistent across that instance.
+
+```
+Welcome to the World of Zuul!
+World of Zuul is a new, incredibly boring adventure game.
+Type 'help' if you need help.
+
+You are outside the main entrance of the university.
+Exits: east south west
+> help  
+You are lost. You are alone. You wander
+around at the university.
+
+You are outside the main entrance of the university.
+Exits: east south west
+
+Your command words are:
+use inventory take go fight help flee quit 
+> 
+
+--- NEW INSTANCE ---
+
+Welcome to the World of Zuul!
+World of Zuul is a new, incredibly boring adventure game.
+Type 'help' if you need help.
+
+You are outside the main entrance of the university.
+Exits: east south west
+> help
+You are lost. You are alone. You wander
+around at the university.
+
+You are outside the main entrance of the university.
+Exits: east south west
+
+Your command words are:
+go help use inventory quit flee take fight 
+> 
+```
+
+This is a 'cosmetic' issue and doesn't actually affect the game's functionality. While I'm unsure why it is initiated in a random ot could simply be fixed by adding a sorting algorithm to the list of __valid_commands, that is technically unnecessary computing for a 'cosmetic' issue, but definetly low priority on the current work order, so the issue will be left for now.
 
 # Dev notes
 
 order of things to implement
-- update command list
 - player class with inventory and health
 - map layout/ room delaraction
 - room function, e.g. rooms specific events and items (not including encounters)

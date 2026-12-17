@@ -1,5 +1,7 @@
 from room import Room
 from command_parser import Parser
+from random import randint
+from player import Player
 
 """
  *  This class is the main class of the "World of Zuul" application. 
@@ -49,7 +51,11 @@ class Game():
 
         office.set_exit("west", lab)
 
+        self.__previous_room = None
         self.__current_room = outside;  # start game outside
+        
+        # create the player
+        self.__player = Player()
 
     def play(self):
         """ Main play routine.  Loops until end of play """
@@ -57,7 +63,7 @@ class Game():
 
         # Enter the main command loop.  Here we repeatedly read commands and
         # execute them until the game is over.
-                
+        
         finished = False
         while finished == False:
             command = self.__parser.get_command()
@@ -67,8 +73,8 @@ class Game():
     def print_welcome(self):
         """ Print out the opening message for the player """
         print()
-        print("Welcome to the World of Zuul!")
-        print("World of Zuul is a new, incredibly boring adventure game.")
+        print("Welcome to Jimmy's Garden Adventures!")
+        print("Something something, flavour text, jimmy's mum, get gnome, update later")
         print("Type 'help' if you need help.")
         print()
         print(self.__current_room.get_long_description())
@@ -96,6 +102,40 @@ class Game():
             self.go_room(command)
         elif command_word == "quit":
             want_to_quit = self.quit(command)
+        elif command_word == "inventory":
+            print("You are carrying:", self.__player.get_inventory())
+        elif command_word == "take":
+            self.__current_room.take_item(command.get_second_word())
+        elif command_word == "use":
+            if not command.has_second_word():
+                print("Use what?")
+            else:
+                item_name = command.get_second_word()
+                if item_name in self.__player.get_inventory():
+                    self.__player.use_item(item_name)
+                elif item_name in self.__current_room.get_useable_items():
+                    self.__current_room.use_item(item_name)
+                elif item_name in self.__current_room.get_takeable_items():
+                    print("You need to take {} before you can use it.").format(item_name)
+                else:
+                    print("You don't have that!")
+        elif command_word == "fight":
+            if self.__current_room.has_enemy():
+                # fight logic here
+                pass
+            else:
+                print("There is nothing to fight here.")
+        elif command_word == "flee":
+            if self.__is_fighting:
+                if randint(0, 1) == 1: # 50% chance to flee successfully
+                    print("You flee the fight")
+                    self.__is_fighting = False
+                else:
+                    print("You failed to flee!")
+            else:
+                print("There's nothing to flee.")
+
+        
         
         return want_to_quit
 
@@ -137,6 +177,7 @@ class Game():
         if next_room == None:           # None is a special Python value that says the variable contains nothing
             print("You can't go that way!")
         else:
+            self.__previous_room = self.__current_room
             self.__current_room = next_room
             print(self.__current_room.get_long_description())
 

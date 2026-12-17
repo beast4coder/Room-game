@@ -7,7 +7,18 @@ class CommandWords():
     def __init__(self):
         """ Constructor - initialise the command words """
         self.__valid_commands = {
-            "go", "quit", "help"
+            "go",
+            "quit",
+            "help",
+            #"save",
+            #"load",
+            "inventory",
+            "take",
+            "use",
+            "fight",
+            "flee",
+            #"stats",
+            #"difficulty",
         }
 
     def is_command(self, a_string):
