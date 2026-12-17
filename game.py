@@ -106,6 +106,8 @@ class Game():
         print("You are lost. You are alone. You wander")
         print("around at the university.")
         print()
+        print(self.__current_room.get_long_description())
+        print()
         print("Your command words are:")
         self.__parser.show_commands()
 
@@ -133,7 +135,7 @@ class Game():
         next_room = self.__current_room.get_exit(direction)
 
         if next_room == None:           # None is a special Python value that says the variable contains nothing
-            print("There is no door!")
+            print("You can't go that way!")
         else:
             self.__current_room = next_room
             print(self.__current_room.get_long_description())
@@ -153,3 +155,29 @@ class Game():
             return False
         else:
             return True  # signal that we want to quit
+    
+    # def is_loading_saved_game(self):
+    #     """ Asks if the user wants to load a saved game, returns true if yes.
+
+    #     Returns true if the game is loading a saved game, false otherwise.
+    #     """
+    #     valid_input = False
+    #     while valid_input == False:
+    #         user_input = input("Do you want to load a saved game? (yes/no) \n > ")
+    #         if user_input.lower() == "yes":
+    #             self.__loading_saved_game = True
+    #             valid_input = True
+    #         elif user_input.lower() == "no":
+    #             double_check = input("Are you sure you want to start a new game? (yes/no): \n >")
+    #             if double_check.lower() == "yes":
+    #                 self.__loading_saved_game = False
+    #                 valid_input = True
+    #             elif double_check.lower() == "no":
+    #                 print("Game not started.")
+    #             else:
+    #                 print("Please enter 'yes' or 'no'.")
+    #         else:
+    #             print("Please enter 'yes' or 'no'.")
+            
+            
+    #     return self.__loading_saved_game
