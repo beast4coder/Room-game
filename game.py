@@ -81,6 +81,7 @@ class Game():
         
         # create the player
         self.__player = Player()
+        self.__is_fighting = False
 
     def play(self):
         """ Main play routine.  Loops until end of play """
@@ -155,6 +156,7 @@ class Game():
                 if randint(0, 1) == 1: # 50% chance to flee successfully
                     print("You flee the fight")
                     self.__is_fighting = False
+                    self.move_to_room(self.__previous_room)
                 else:
                     print("You failed to flee!")
             else:
@@ -193,18 +195,35 @@ class Game():
             # if there is no second word, we don't know where to go...
             print("Go where?")
             return
-
+        
         direction = command.get_second_word()
 
         # Try to leave current room.
         next_room = self.__current_room.get_exit(direction)
-
+        
         if next_room == None:           # None is a special Python value that says the variable contains nothing
             print("You can't go that way!")
         else:
             self.__previous_room = self.__current_room
             self.__current_room = next_room
+            
             print(self.__current_room.get_long_description())
+
+    def move_to_room(self, room):
+        """ Move to the specified room.
+
+        Parameters
+        ----------
+        room: Room
+            The room to move to.
+            
+        Implemented to allow fleeing from combat.
+        """
+        
+        self.__previous_room = self.__current_room
+        self.__current_room = room
+        
+        print(self.__current_room.get_long_description())
 
     def quit(self, command):
         """ "Quit" was entered. Check the rest of the command to see whether we really quit the game.

@@ -222,7 +222,6 @@ This is a 'cosmetic' issue and doesn't actually affect the game's functionality.
 # Dev notes
 
 order of things to implement
-- map layout/ room delaraction
 - room function, e.g. rooms specific events and items (not including encounters)
 - enemy class
 - enemy subclasses, e.g. rabbit, worm, etc.
