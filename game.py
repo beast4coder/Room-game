@@ -133,7 +133,10 @@ class Game():
         elif command_word == "Inventory":
             print("You are carrying:", self.__player.get_inventory())
         elif command_word == "Take":
-            self.__current_room.take_item(command.get_second_word(),  self.__player)
+            if not command.has_second_word():
+                print("Take what?")
+            else:
+                self.__current_room.take_item(command.get_second_word(),  self.__player)
         elif command_word == "Use":
             if not command.has_second_word():
                 print("Use what?")
@@ -156,9 +159,19 @@ class Game():
             else:
                 print("There's nothing to flee.")
         elif command_word == "Save":
-            self.save_game()
+            print("Are you sure you want to save the game? (Y/N)")
+            if input("> ").strip().capitalize() == "Y":
+                print("Saving game...")
+                self.save_game()
+            else:
+                print("Game not saved.")
         elif command_word == "Load":
-            self.load_game()
+            print("Are you sure you want to load the game? (Y/N)")
+            if input("> ").strip().capitalize() == "Y":
+                print("Loading game...")
+                self.load_game()
+            else:
+                print("Game not loaded.")
 
         
         

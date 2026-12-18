@@ -41,17 +41,73 @@ In Jimmy's garden adventures, you play as little Jimmy, who's been tasked by his
 
 Jimmy's garden adventures layer many cool features ontop of the World of Zuul.
 
+### Save feature
+
+JGA makes use of the pickle libary to allow the player to save their game and load that save, any time during their run. It is done incredibly simply by saving the game object, and all objects inside of it, and their current values, into a data file. To load, the game creates a new game object with value of the loaded game, clears the current game object, and then effectively sets the current game equal to that of te loaded game, restoring the game at the same previous state
+
 ### Difficulty
 
 JGA has an easy setting and a hard setting, for those who want a true navigation challenge or for those who prefer reminders of where they are and where they're going.  
-- Easy
-  - when asking for help and entering new places, you will be told where you can go
-- Hard
-  - asking for help and entering new rooms no longer tells you what exits are valid, you have to guess and remember. Especially difficult in the long grass
 
 ## Classes
 
+### Player Class
 
+```python
+class Player():
+    def __init__(self):
+        self.__inventory = []
+        self.__max_health = 100
+        self.__health = 100
+        self.__water_running = True
+        self.__unlocked_bottle = False
+```
+
+The player class is used to store and protect values tied to the user's character and progression.
+Inventory sotres a list of all items the player currently has on them.
+Max health sets the upper limit of Health, while Health stores the players current health.
+Water running and unlocked bottle are both game progression indicators, allowing knowledge of the player's room specific actions to be carried throughout the whole map.
+
+### Room Class
+
+```python
+class Room():
+    def __init__(self, description):
+        self.__description = description
+        self.__exits = {}
+        self.__has_enemy = False
+```
+
+Given the games functionality is based off of unique occurences in each room from the same small script loop ran in the game system, I adapated world of zuul's room into a super class, allowing all room children created and used for the game's current room attribute, but allowing the same method to call different logic depending on the room the player was in. Since all rooms was unique, each child was only used once, and defined most of it's traits, including that inherited from Room in their own constructors.
+
+The common attributes that all the rooms needed was:
+- Description, flavour text about the room to better inform the player
+- Exits, list of direcitons and corresponding rooms available to me moved into from this room
+- Has Enemy, bool flag is the room has an enemy in it or not. Will be used in later implementation of the fight command
+
+### SubRoom Subclass
+
+```python
+class SubRoom(Room):
+    def __init__(self):
+        super().__init__("description of the specific room type")
+```
+
+Each room type I have (listed below) have unique attributes to measure their own 'goings on' in the room, as well as their own events that can occur. The 2 most used ways to interact with an event are by attempting to use an item, or to take an item
+
+```python
+class SubRoom(Room):
+    def __init__(self):
+        super().__init__("description of the specific room type")
+        self.__item_takeable = True
+        
+    def take_item(self, player, item):
+        if item == "Item_Name" and self.__item_takeable:
+            player.add_to_inventory(item)
+            self.__item_takeable = False
+```
+
+The use Item method works very similar, however it will check if the player has that item or if the item is in the room to be used as well. Both methods across all Subclasses take the player object and name of the item in as parameters, allowing the code in the main game file to stay consistent, while long, dialogue inclusive story code can stay seperate. It also allows each rooms specific logic to run by calling the same name method.
 
 ## Rooms
 
@@ -133,13 +189,43 @@ JGA has an easy setting and a hard setting, for those who want a true navigation
     - Take Big log
   - Neighbours
     - East: Fire Pit
+- Overgrown
+  - An overgrown patch of the garden, can't be navigated without some guide to show you through
+  - Events
+    - Use map, unlocks exit to old shed
+  - Neighbours
+    - West: Lawn
+    - South: Old Shed
 - Old Shed
   - The old shed, almost forgotten to time
   - Events
-    - Guarded by a rabbit, effectively the games boss
+    - Guarded by a rabbit, needs lettuce to get passed (or fight in future implementation)
     - Locked, needs shed keys
     - Lock needs big log to reach
     - Garden gnome inside
+  - Neighbours
+    - North: Overgrown
+
+## Walkthrough
+
+!!! Major spoilers ahead !!!
+
+The goal is to bring the garden gnome back to Jimmy's mum, but to do that, you need to navigate the garden and find the items needed to get through the garden and into the shed. The walkthrough below will give you a step by step guide on how to do that.
+
+The old shed is guarded by a rabbit, locked, and the lock is too high to reach.
+The log can be found in the wood shed, which is west of the fire pit.
+The go to the green house, which is north of the lawn, and take the carrot.
+Using the carrot at the house will give you the shed keys, which can unlock both the tool shed and the old shed.
+Before going back to the house, go to the tool shed, which is east of the patio, and use the hose pipe to turn off the water.
+Then go all the way east to the fountain, and take the bottle.
+The Bottle can be used at the house to get the garden map, which is needed to navigate the overgrown patch of the garden between the lawn and the old shed.
+Now go back to the house and use both carrot and the bottle to get the shed keys and garden map.
+Go to the tool shed and use the shed keys to unlock it, then take the fertilizer.
+Leave the tool shed and go all the way north back to the green house and use the fertilizer to grow the lettuce, then take the lettuce.
+Now go back to the lawn, go east to the overgrown patch, and use the garden map to unlock the exit to the old shed.
+Go south from the overgrown patch to the old shed, and use the lettuce to get past the rabbit guarding the shed.
+Use the log to reach the lock, and use the shed keys to unlock the shed.
+Now take the gnome, and go back to the house to give it to Jimmy's mum.
 
 ## Discovered Bugs
 
