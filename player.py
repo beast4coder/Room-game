@@ -18,10 +18,10 @@ class Player():
         If None, returns a message saying the inventory is empty.
         """
         
-        if self.__inventory is None:
+        if len(self.__inventory) == 0:
             return "Your inventory is empty."
         else:
-            return ", ".join(self.__inventory)  # joins the items in the inventory list into a string with ", " as the separator
+            return "You are carrying: " + ", ".join(self.__inventory)  # joins the items in the inventory list into a string with ", " as the separator
     
     def has_item(self, item):
         """ Checks if the player has a specific item in their inventory"""

@@ -15,8 +15,8 @@ class CommandWords():
             "Inventory",
             "Take",
             "Use",
-            "Fight",
-            "Flee",
+            #"Fight",
+            #"Flee",
             #"Stats",
             "Difficulty",
         }

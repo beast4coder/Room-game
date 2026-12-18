@@ -10,7 +10,7 @@ Start the game by running 'main.py' with a python IDE, or other text editor that
 
 ## Overview
 
-In Jimmy's garden adventures, you play as little Jimmy, who's been tasked by his endearing mother with bringing her her favourite garden gnome. "It's been a while since I've seen that gnome... it would really spruce up the garden. Do you think you could fetch it for me Jimmy? It was in the old shed last I remember". Little Jimmy is only 3 however, making all the normal and mundane wildlife in the garden a challenging task indeed, that will require wits, strategy, and many items around the garden to get through. Ontop of this, the garden is heavily over grown, it's like a forest to little Jimmy, navigating it won't be easy.
+In Jimmy's garden adventures, you play as little Jimmy, who's been tasked by his endearing mother with bringing her her favourite garden gnome. "It's been a while since I've seen that gnome... it would really spruce up the garden. Do you think you could fetch it for me Jimmy? It was in the old shed last I remember". Little Jimmy is only 3 however, making all the normal and mundane wildlife in the garden a challenging task indeed, that will require wits, strategy, and many items around the garden to get through. On top of this, the garden is heavily over grown, it's like a forest to little Jimmy, navigating it won't be easy.
 
 ## Command list
 
@@ -21,10 +21,10 @@ In Jimmy's garden adventures, you play as little Jimmy, who's been tasked by his
 - quit
   - quits the game
 - save
-  - save's the game's current state
+  - saves the game's current state
 - load
   - loads your save
-- fight
+- fight (not implemented)
   - attempt to enter into a fight
 - take
   - attempt to take something
@@ -32,18 +32,40 @@ In Jimmy's garden adventures, you play as little Jimmy, who's been tasked by his
   - view all items in your inventory
 - use
   - attempt to use an item from your inventory
-- flee
+- flee (not implemented)
   - attempt to flee from a fight
 - difficulty
-  - changes difficutly
+  - changes difficulty
+- stats (not implemented)
+  - displays player level and health
 
 ## Cool features
 
-Jimmy's garden adventures layer many cool features ontop of the World of Zuul.
+Jimmy's garden adventures layer many cool features on top of the World of Zuul.
 
-### Save feature
+### Narrative dialogue
 
-JGA makes use of the pickle libary to allow the player to save their game and load that save, any time during their run. It is done incredibly simply by saving the game object, and all objects inside of it, and their current values, into a data file. To load, the game creates a new game object with value of the loaded game, clears the current game object, and then effectively sets the current game equal to that of te loaded game, restoring the game at the same previous state
+JGA features descriptive dialogue upon encounters with the world, new rooms, new items, to paint a picture of the world through text to the player. It has a simplistic story about a little kid sent on a simple mission to get a gnome from the garden for his mother, but on the way encounters obstacles only little Jimmy would be challenged with.
+
+### Puzzle focused progression  
+  
+JGA features unique items that the player must figure where but also when to use. Certain items require different states at different rooms to be used, and many build upon each other in combination.
+
+### Dynamic Rooms  
+  
+Rooms change in JGA as the player interacts with them, giving the player a feeling of really having an impact on the world around them. Rooms will react to what the player does, and remember what the player does when they come back.
+
+### Room system
+
+Each room is a subclass of the original room class in the world of zuul application, and is adapted to use shared methods of each child class that contain unique logic to keep the main game loop system clear and consice, but still allowing unique logic of each room in the game to be called at the right moment.
+
+### Inventory system
+
+JGA uses an inventory on the player, allowing them to carry around and view their different items. These items can go with the player to any and all rooms they go to, and allow the player to use their items from their inventory in different locations, creating a large amount of possibilities for the user to try.
+
+### Saving and Loading
+
+JGA makes use of the pickle library to allow the player to save their game and load that save, any time during their run. It is done incredibly simply by saving the game object, and all objects inside of it, and their current values, into a data file. To load, the game creates a new game object with value of the loaded game, clears the current game object, and then effectively sets the current game equal to that of the loaded game, restoring the game at the same previous state
 
 ### Difficulty
 
@@ -64,7 +86,7 @@ class Player():
 ```
 
 The player class is used to store and protect values tied to the user's character and progression.
-Inventory sotres a list of all items the player currently has on them.
+Inventory stores a list of all items the player currently has on them.
 Max health sets the upper limit of Health, while Health stores the players current health.
 Water running and unlocked bottle are both game progression indicators, allowing knowledge of the player's room specific actions to be carried throughout the whole map.
 
@@ -82,7 +104,7 @@ Given the games functionality is based off of unique occurences in each room fro
 
 The common attributes that all the rooms needed was:
 - Description, flavour text about the room to better inform the player
-- Exits, list of direcitons and corresponding rooms available to me moved into from this room
+- Exits, list of directions and corresponding rooms available to me moved into from this room
 - Has Enemy, bool flag is the room has an enemy in it or not. Will be used in later implementation of the fight command
 
 ### SubRoom Subclass
@@ -107,7 +129,7 @@ class SubRoom(Room):
             self.__item_takeable = False
 ```
 
-The use Item method works very similar, however it will check if the player has that item or if the item is in the room to be used as well. Both methods across all Subclasses take the player object and name of the item in as parameters, allowing the code in the main game file to stay consistent, while long, dialogue inclusive story code can stay seperate. It also allows each rooms specific logic to run by calling the same name method.
+The use Item method works very similar, however it will check if the player has that item or if the item is in the room to be used as well. Both methods across all Subclasses take the player object and name of the item in as parameters, allowing the code in the main game file to stay consistent, while long, dialogue inclusive story code can stay separate. It also allows each rooms specific logic to run by calling the same name method.
 
 ## Rooms
 
@@ -178,7 +200,7 @@ The use Item method works very similar, however it will check if the player has 
   - Events
     - Use kindling (player item) and cut log (player item), place on fire pit
     - Use matches (player item), lights fire
-    - Use raw fish (player item) on lit fire, Get cooked fish
+    - Use stick (player item) while having fish (player item) and fire is lit, Get cooked carp
   - Neighbours
     - East: Lawn
     - West: Wood Shed
@@ -338,6 +360,18 @@ def load_game(self):
 
 This version of load_game was tested and worked as inteded but there is a problem with the idea. While it allows the current instance to keep it's setting, because the difficulty is defaulted to easy upon game launch, a new issue arises. If a player were to set the difficulty to hard, close the game, reopen it, and load their save game, the difficulty would be set to easy again. I decided to leave it, as saving mid way through a game, changing difficulty, loading the save, and having to change the difficulty again is a minor inconvenience, and not a game breaking issue. Where as saving on hard and having to change the difficulty at launch every time sounds like a hassle. It will be left for now, but will be revisited if time allows. A config file could be used to store the difficulty setting, but feels like overkill for the scope of this project.
 
+### The Carp
+
+Commit #9
+
+The carp is inteded to be a healing item for the player between fights. I was initially going to implement the way to get it at the same stage as adding enemies and a battle system, however I realised that that just leaves the player wandering with a stick and a fish. Now the player can get the carp but it can't be used anywhere. The player cannot take damage in the current iteration of the game so there is no reason to use it to heal. The timing ingame in which it would be inteded to be used would be during a fight regardless. So it has been added to game but has no logic behind it, and won't get any until a battle system is added.
+
+### Missing implementation of battle system: Fight ,Flee, Lawn
+
+Commit #9
+
+The fight and flee commands are setup ready for a battle system, however no enemies have yet been implemented. The lawn too is inteded to be the 'spawn point' of enemies, allowing the player to grind and level up, and that is inteded to give the player an alternate way to get past the rabbit. However, due to time restrictions, the battle system has not currentsly been implemented, leaving lots of unused bits of code scattered around the program, and misleading commands such as Fight, Flee, Carp, healing at the house, etc. I may remove the fight and flee commands from the command words list, but I will leave all the code there, as given a little more time a battle system is fairly straight forward to implement and all the foundation is around it already in the codebase. Along with it, the player was inteded to have a level, that scales damage dealt, max health, harder enemy spawns on the lawn, and coulds be leveled up by defeating enemies.s
+
 # Dev notes
 
 order of things to implement
@@ -345,4 +379,3 @@ order of things to implement
 - enemy subclasses, e.g. rabbit, worm, etc.
 - battle system
 - player leveling system
-- finalise readme for submitting

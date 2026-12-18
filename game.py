@@ -102,8 +102,13 @@ class Game():
     def print_welcome(self):
         """ Print out the opening message for the player """
         print()
-        print("Welcome to Jimmy's Garden Adventures!")
-        print("Something something, flavour text, jimmy's mum, get gnome, update later")
+        input("Welcome to Jimmy's Garden Adventures!")
+        print("'Hey Jimmy! I need a favour please!'")
+        print("Your mother leads you through the house to back room by the garden.")
+        print("'I used to have this old gnome that I loved, but I can't find it anywhere!'")
+        print("'It should be out in the garden somewhere, could you be a dear and get it for me? It should really spruce up the garden!'")
+        input("'I know how much you love playing in the garden! Don't worry, I'll be right here if you need me!'")
+        print()
         print("Type 'help' if you need help.")
         print()
         print(self.__current_room.get_long_description(self.__difficulty))
@@ -132,7 +137,7 @@ class Game():
         elif command_word == "Quit":
             want_to_quit = self.quit(command)
         elif command_word == "Inventory":
-            print("You are carrying:", self.__player.get_inventory())
+            print(self.__player.get_inventory())
         elif command_word == "Take":
             if not command.has_second_word():
                 print("Take what?")
@@ -143,13 +148,13 @@ class Game():
                 print("Use what?")
             else:
                 self.__current_room.use_item(command.get_second_word(), self.__player)
-        elif command_word == "Fight":
+        elif command_word == "Fight":           # unimplemented, currently not a recognised command
             if self.__current_room.has_enemy():
                 # fight logic here
                 pass
             else:
                 print("There is nothing to fight here.")
-        elif command_word == "Flee":
+        elif command_word == "Flee":            # unimplemented, currently not a recognised command
             if self.__is_fighting:
                 if randint(0, 1) == 1: # 50% chance to flee successfully
                     print("You flee the fight")
@@ -188,8 +193,7 @@ class Game():
 
     def print_help(self):
         """ Print out some help information. """
-        print("You are lost. You are alone. You wander")
-        print("around at the university.")
+        print("You're determined to find the gnome!")
         print()
         print(self.__current_room.get_long_description(self.__difficulty))
         print()
@@ -281,7 +285,7 @@ class Game():
         # if file is wrong type, return error message and don't crash the game
         if not isinstance(loaded_game, Game):
             raise TypeError("The save file does not contain a Game instance.")
-        
+
         # wipes and replaces all data within the game object with the loaded game data, restoring saved game state
         self.__dict__.clear()
         self.__dict__.update(loaded_game.__dict__)

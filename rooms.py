@@ -158,7 +158,7 @@ class House(Room):
             
         # Gnome triggers dialogue and serves as an endpoint for the game
         elif item == "Gnome":
-            input("You give the gnome to your mother.")
+            input("You show the gnome to your mother.")
             input("'Jimmy! You finally found it! I was getting worried for a second there!'")
             input("'Did you have fun playing in the garden? Good lad, why don't you rest now, I'll put the kettle on.'")
             input("'You've earned it Jimmy!'")
@@ -166,6 +166,7 @@ class House(Room):
             print("Congratulations! You have completed the game!")
             input("Thank you for playing Jimmy's Adventure Game!")
             # player can continue wandering and exploring on their own, but the main content is completed here
+            # the gnome is left in the inventory deliberatley, allowing the player to get the full ending dialogue again if they wish to
         else:
             print("You can't use that here.")
         
@@ -405,11 +406,11 @@ class Pond(Room):
         """ This method is called when the player enters the pond room. It can be used to trigger events or actions specific to this room. """
         # The pond text will change depending on if the bottle has been taken and the water pipe is running or not
         if player.is_water_running() and player.is_bottle_unlocked():
-            self.set_description("by the pond. The water is flowing again through the pond. The green clears and you can see below the surface. \nThe fish are alive!! You see loads of them swimming just below the surface.")
+            self.set_description("by the pond. The water is clear again through the pond. The green clears and you can see below the surface. \nThe fish are alive!! You see loads of them swimming just below the surface.")
             self.__is_clear = True
         
         if self.__fish_taken:
-            self.set_description("by the pond. The water is flowing again through the pond. The green clears and you can see below the surface. \nThe fish have all scattered away, you can't find any more.")
+            self.set_description("by the pond. The water is clear again through the pond. The green clears and you can see below the surface. \nThe fish have all scattered away, you can't find any more.")
     
     def use_item(self, item, player):
         """ This method is called when the player uses an item in the pond room. """
