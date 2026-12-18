@@ -603,16 +603,26 @@ class Overgrown(Room):
 class OldShed(Room):
     """ A subclass of Room that represents the old shed location in the game. """
     def __init__(self):
-        super().__init__("finally by the old shed. It's much more aged than the last one, but you can still see the effort that went into it! \nIt's locked. And the lock looks out of reach.")
+        super().__init__("finally by the old shed, but the rabbit still stands guard. It's much more aged than the last one, but you can still see the effort that went into it! \nIt's locked. And the lock looks out of reach.")
         # ideas for a rabbit boss, implement later
+        self.__has_rabbit = True
         self.__has_log_step = False
         self.__locked = True
         self.__has_gnome = True
+        self.__has_enetered = False
     
     def room_entered(self, player):
         """ This method is called when the player enters the old shed room. It can be used to trigger events or actions specific to this room. """
-        # The old shed has no specific events upon entering
-        pass
+        # The old shed writes dialogue upon first encounter aboutr the rabbit
+        if not self.__has_enetered:
+            print("You finally have made it to the old shed!")
+            input("But wait...")
+            input("*Crunch* *Crunch* *Crunch*")
+            input("You slow your pace through the weeds...")
+            print("Right in front of the shed door")
+            input("A huge rabbit stands guard, it's ears twitching and it's eyes staring right at you!")
+            print("You'd rather not tangle with it right now, maybe you can find a way to get past it...")
+            self.__has_enetered = True
     
     def use_item(self, item, player):
         """ This method is called when the player uses an item in the old shed room. """
@@ -620,27 +630,37 @@ class OldShed(Room):
         if not player.has_item(item):
             print("You don't have that!")
             return
-        if item == "Log" and self.__locked:
-            if not self.__has_log_step:
-                player.remove_from_inventory(item)
-                input("You place the log step next to the lock on the old shed.")
-                self.__has_log_step = True
-            else:
-                input("The log step is already in place.")
-        elif item == "Keys":
-            if self.__has_log_step:
-                if self.__locked:
-                    input("You use the keys to unlock the old shed.")
-                    print("The doors swing open.")
-                    input("It's dark and dusty, but you can see a gnome sitting on a shelf in the corner...")
-                    self.__locked = False
-                    self.set_description("finally by the old shed. It's much more aged than the last one, but you can still see the effort that went into it! \nThe doors are open and you can see a gnome sitting on a shelf in the corner...")
+        if self.__has_rabbit and item == "Lettuce":
+            player.remove_from_inventory(item)
+            input("You throw the lettuce into the weeds.")
+            print("The rabbit hops over and starts munching on it.")
+            input("It looks like it likes it!")
+            print("The coast is clear!")
+            self.__has_rabbit = False
+        elif not self.__has_rabbit:
+            if item == "Log" and self.__locked:
+                if not self.__has_log_step:
+                    player.remove_from_inventory(item)
+                    input("You place the log step next to the lock on the old shed.")
+                    self.__has_log_step = True
                 else:
-                    input("The old shed is already unlocked.")
+                    input("The log step is already in place.")
+            elif item == "Keys":
+                if self.__has_log_step:
+                    if self.__locked:
+                        input("You use the keys to unlock the old shed.")
+                        print("The doors swing open.")
+                        input("It's dark and dusty, but you can see a gnome sitting on a shelf in the corner...")
+                        self.__locked = False
+                        self.set_description("finally by the old shed. It's much more aged than the last one, but you can still see the effort that went into it! \nThe doors are open and you can see a gnome sitting on a shelf in the corner...")
+                    else:
+                        input("The old shed is already unlocked.")
+                else:
+                    input("You can't reach the lock on the old shed. Maybe there is something in the garden to help you reach it...")
             else:
-                input("You can't reach the lock on the old shed. Maybe there is something in the garden to help you reach it...")
+                print("You can't use that here.")
         else:
-            print("You can't use that here.")
+            print("You can't use that right now! The rabbit is the biggest issue")
     
     def take_item(self, item, player):
         """ This method is called when the player takes an item in the old shed room. """
