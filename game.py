@@ -1,3 +1,5 @@
+import pickle
+
 from rooms import *
 from command_parser import Parser
 from random import randint
@@ -23,12 +25,13 @@ class Game():
     rooms, creates the parser and starts the game.  It also evaluates and
     executes the commands that the parser returns.
     """
+    
     def __init__(self):
-        """ Create the game and initialise its internal map. """
-        self.create_rooms()
+        """ Create the game and initialise its internal map, player. """
+        self.setup()
         self.__parser = Parser()
 
-    def create_rooms(self):
+    def setup(self):
         """ Create all the rooms and link their exits together. """
         # create the rooms
         house = House()
@@ -152,6 +155,10 @@ class Game():
                     print("You failed to flee!")
             else:
                 print("There's nothing to flee.")
+        elif command_word == "Save":
+            self.save_game()
+        elif command_word == "Load":
+            self.load_game()
 
         
         
@@ -235,28 +242,28 @@ class Game():
         else:
             return True  # signal that we want to quit
     
-    # def is_loading_saved_game(self):
-    #     """ Asks if the user wants to load a saved game, returns true if yes.
+    def save_game(self):
+        """Save the current game and connected room objects."""
+        with open("saved_game.dat", "wb") as save_file:
+            pickle.dump(self, save_file, protocol=pickle.HIGHEST_PROTOCOL)
+        print("Game saved.")
 
-    #     Returns true if the game is loading a saved game, false otherwise.
-    #     """
-    #     valid_input = False
-    #     while valid_input == False:
-    #         user_input = input("Do you want to load a saved game? (yes/no) \n > ")
-    #         if user_input.lower() == "yes":
-    #             self.__loading_saved_game = True
-    #             valid_input = True
-    #         elif user_input.lower() == "no":
-    #             double_check = input("Are you sure you want to start a new game? (yes/no): \n >")
-    #             if double_check.lower() == "yes":
-    #                 self.__loading_saved_game = False
-    #                 valid_input = True
-    #             elif double_check.lower() == "no":
-    #                 print("Game not started.")
-    #             else:
-    #                 print("Please enter 'yes' or 'no'.")
-    #         else:
-    #             print("Please enter 'yes' or 'no'.")
-            
-            
-    #     return self.__loading_saved_game
+    def load_game(self):
+        """Load a previously saved game into this Game instance."""
+        # if the file doesn't exist, return message and don't crash the game
+        try:
+            with open("saved_game.dat", "rb") as save_file:             # closes the file automatically outside of the block
+                loaded_game = pickle.load(save_file)
+        except FileNotFoundError:
+            print("No saved game found.")
+            return
+
+        # if file is wrong type, return error message and don't crash the game
+        if not isinstance(loaded_game, Game):
+            raise TypeError("The save file does not contain a Game instance.")
+
+        # wipes and replaces all data within the game object with the loaded game data, restoring saved game state
+        self.__dict__.clear()
+        self.__dict__.update(loaded_game.__dict__)
+        print("Game loaded.")
+        print(self.__current_room.get_long_description())

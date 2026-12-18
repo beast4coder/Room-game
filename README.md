@@ -130,7 +130,6 @@ JGA has an easy setting and a hard setting, for those who want a true navigation
   - Has kindling for starting fires, cut logs to keep fires going, and big logs, probably arent too good for fires
   - Events
     - Take Kindling
-    - Take cut log
     - Take Big log
   - Neighbours
     - East: Fire Pit
@@ -226,6 +225,5 @@ order of things to implement
 - enemy subclasses, e.g. rabbit, worm, etc.
 - battle system
 - player leveling system
-- save feature
 - difficulty feature
 - finalise readme for submitting
