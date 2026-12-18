@@ -1,4 +1,4 @@
-from room import Room
+from rooms import *
 from command_parser import Parser
 from random import randint
 from player import Player
@@ -31,50 +31,49 @@ class Game():
     def create_rooms(self):
         """ Create all the rooms and link their exits together. """
         # create the rooms
-        house = Room("in the house with your mother. You can see the garden through the backdoor")
-        patio = Room("on the patio. The garden feels bigger out here.")
-        lawn = Room("on the lawn. The grass is tall and wet, it's like navigating through a jungle!")
-        green_house = Room("in the greenhouse. It's hot and humid. It doesn't seem like it's been tended in a long time. Most vegetables are rotting, the carrots look tiny, only the lettuce is untouched and it's barely enough to feed a rabbit.")
-        tool_shed = Room("in at the new tool shed. It's locked. You remember your dad struggling to build that hose pipe on the wall. He always came in drenched.")
-        pond = Room("by the pond. The water has stopped flowing. It's green and murky. I bet the frogs love it though.")
-        fountain = Room("by the fountain. The water is flowing, but it's splashing everywhere. It looks like something is blocking the water from flowing properly.")
-        fire_pit = Room("by the fire pit. Piled up with old paper and cardboard. They look like they'd go up in flames in no time.")
-        wood_shed = Room("by the wood shed. It's got kindling, cut logs and large logs dad never cut. He always brought home more than he could use.")
-        #overgrown_patch ?? tbd
-        old_shed = Room("finally by the old shed. It's locked. And the lock looks out of reach.")
+        house = House()
+        patio = Patio()
+        lawn = Lawn()
+        green_house = GreenHouse()
+        tool_shed = ToolShed()
+        pond = Pond()
+        fountain = Fountain()
+        fire_pit = FirePit()
+        wood_shed = WoodShed()
+        old_shed = OldShed()
+        overgrown = Overgrown(old_shed)
         
         
-        # initialise room exits
-        house.set_exit("north", patio)
+        # initialise room exits, must be done after all rooms are created
+        house.set_exit("North", patio)
         
-        patio.set_exit("north", lawn)
-        patio.set_exit("south", house)
-        patio.set_exit("east", tool_shed)
-        patio.set_exit("west", pond)
+        patio.set_exit("North", lawn)
+        patio.set_exit("South", house)
+        patio.set_exit("East", tool_shed)
+        patio.set_exit("West", pond)
         
-        lawn.set_exit("north", green_house)
-        lawn.set_exit("south", patio)
-        #lawn.set_exit("east", overgrown_patch)
-        lawn.set_exit("west", fire_pit)
+        lawn.set_exit("North", green_house)
+        lawn.set_exit("South", patio)
+        lawn.set_exit("East", overgrown)
+        lawn.set_exit("West", fire_pit)
         
-        green_house.set_exit("south", lawn)
+        green_house.set_exit("South", lawn)
         
-        tool_shed.set_exit("west", patio)
+        tool_shed.set_exit("West", patio)
         
-        pond.set_exit("east", patio)
-        pond.set_exit("west", fountain)
+        pond.set_exit("East", patio)
+        pond.set_exit("West", fountain)
         
-        fountain.set_exit("east", pond)
+        fountain.set_exit("East", pond)
         
-        fire_pit.set_exit("east", lawn)
-        fire_pit.set_exit("west", wood_shed)
+        fire_pit.set_exit("East", lawn)
+        fire_pit.set_exit("West", wood_shed)
         
-        wood_shed.set_exit("east", fire_pit)
+        wood_shed.set_exit("East", fire_pit)
         
-        #overgrown_patch.set_exit("west", lawn)
-        #overgrown_patch.set_exit("south", old_shed)
+        overgrown.set_exit("West", lawn)
         
-        #old_shed.set_exit("north", overgrown_patch)
+        old_shed.set_exit("North", overgrown)
         
         self.__previous_room = None
         self.__current_room = house
@@ -122,36 +121,28 @@ class Game():
             return False
 
         command_word = command.get_command_word()
-        if command_word == "help":
+        if command_word == "Help":
             self.print_help()
-        elif command_word == "go":
+        elif command_word == "Go":
             self.go_room(command)
-        elif command_word == "quit":
+        elif command_word == "Quit":
             want_to_quit = self.quit(command)
-        elif command_word == "inventory":
+        elif command_word == "Inventory":
             print("You are carrying:", self.__player.get_inventory())
-        elif command_word == "take":
-            self.__current_room.take_item(command.get_second_word())
-        elif command_word == "use":
+        elif command_word == "Take":
+            self.__current_room.take_item(command.get_second_word(),  self.__player)
+        elif command_word == "Use":
             if not command.has_second_word():
                 print("Use what?")
             else:
-                item_name = command.get_second_word()
-                if item_name in self.__player.get_inventory():
-                    self.__player.use_item(item_name)
-                elif item_name in self.__current_room.get_useable_items():
-                    self.__current_room.use_item(item_name)
-                elif item_name in self.__current_room.get_takeable_items():
-                    print("You need to take {} before you can use it.").format(item_name)
-                else:
-                    print("You don't have that!")
-        elif command_word == "fight":
+                self.__current_room.use_item(command.get_second_word(), self.__player)
+        elif command_word == "Fight":
             if self.__current_room.has_enemy():
                 # fight logic here
                 pass
             else:
                 print("There is nothing to fight here.")
-        elif command_word == "flee":
+        elif command_word == "Flee":
             if self.__is_fighting:
                 if randint(0, 1) == 1: # 50% chance to flee successfully
                     print("You flee the fight")
@@ -207,8 +198,10 @@ class Game():
             self.__previous_room = self.__current_room
             self.__current_room = next_room
             
+            self.__current_room.room_entered(self.__player)
             print(self.__current_room.get_long_description())
-
+            
+    
     def move_to_room(self, room):
         """ Move to the specified room.
 
@@ -223,6 +216,7 @@ class Game():
         self.__previous_room = self.__current_room
         self.__current_room = room
         
+        self.__current_room.room_entered(self.__player)
         print(self.__current_room.get_long_description())
 
     def quit(self, command):

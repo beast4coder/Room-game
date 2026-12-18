@@ -28,9 +28,9 @@ class Parser():
         # Find up to two words on the line and set word1 and word2 appropriately
         tokens = input_line.strip().split( " " )
         if len( tokens ) > 0:
-            word1 = tokens[0]
+            word1 = tokens[0].capitalize()
             if len( tokens ) > 1:
-                word2 = tokens[1]
+                word2 = tokens[1].capitalize()
 
         # Now check whether this word is known. If so, create a command
         # with it. If not, create a <None> command (for unknown command).
