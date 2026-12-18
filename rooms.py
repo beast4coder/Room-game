@@ -41,14 +41,19 @@ class Room():
         """
         return self.__description
 
-    def get_long_description(self):
+    def get_long_description(self, difficulty):
         """ Return a description of the room in the form:
         You are in the kitchen.
         Exits: north west
         
-        Returns A long description of this room
+        Returns A long description of this room.
+        Witholds the exit string if the difficulty is hard
         """
-        return "You are " + self.__description + ".\n" + self.get_exit_string()
+        
+        long_description = "You are " + self.__description
+        if difficulty == "Easy":
+            long_description += ".\n" + self.get_exit_string()
+        return long_description
 
     def get_exit_string(self):
         """ Return a string describing the room's exits, for example

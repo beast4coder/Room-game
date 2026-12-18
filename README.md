@@ -47,7 +47,7 @@ JGA makes use of the pickle libary to allow the player to save their game and lo
 
 ### Difficulty
 
-JGA has an easy setting and a hard setting, for those who want a true navigation challenge or for those who prefer reminders of where they are and where they're going.  
+JGA has an easy setting and a hard setting, for those who want a true navigation challenge. On easy mode, asking for help and entering rooms tells you all available exits. On hard mode, the user is not told the exits. This means a lot more classic text based adventure guessing is involved, and once you start going somewhere you'll need to remember how to get back. The logic is implemented by passing in the game's difficulty attribute into the get_long_description method, where if the difficulty is easy, the room exits will be appended to the returned description.
 
 ## Classes
 
@@ -304,6 +304,40 @@ go help use inventory quit flee take fight
 
 This is a 'cosmetic' issue and doesn't actually affect the game's functionality. While I'm unsure why it is initiated in a random ot could simply be fixed by adding a sorting algorithm to the list of __valid_commands, that is technically unnecessary computing for a 'cosmetic' issue, but definetly low priority on the current work order, so the issue will be left for now.
 
+### Difficulty Saving
+
+Commit #8
+
+Difficulty level in the context of this game feels like something that, if changed, should persist that value across loading games. As it is held in the game object as an attribute however, this is not how it works.  Here was my first attempt at remedying it. Notably the lines containing the temp_difficulty variable, which is used to store the current difficulty setting, and then restore it after the game object has been cleared and updated with the loaded game data.
+
+```python
+def load_game(self):
+        """Load a previously saved game into this Game instance."""
+        # if the file doesn't exist, return message and don't crash the game
+        try:
+            with open("saved_game.dat", "rb") as save_file:             # closes the file automatically outside of the block
+                loaded_game = pickle.load(save_file)
+        except FileNotFoundError:
+            print("No saved game found.")
+            return
+
+        # if file is wrong type, return error message and don't crash the game
+        if not isinstance(loaded_game, Game):
+            raise TypeError("The save file does not contain a Game instance.")
+
+        # store the current difficulty setting
+        temp_difficulty = self.__difficulty
+        
+        # wipes and replaces all data within the game object with the loaded game data, restoring saved game state
+        self.__dict__.clear()
+        self.__dict__.update(loaded_game.__dict__)
+        self.__difficulty = temp_difficulty  # restore the difficulty setting to the current game instance
+        print("Game loaded.")
+        print(self.__current_room.get_long_description(self.__difficulty))
+```
+
+This version of load_game was tested and worked as inteded but there is a problem with the idea. While it allows the current instance to keep it's setting, because the difficulty is defaulted to easy upon game launch, a new issue arises. If a player were to set the difficulty to hard, close the game, reopen it, and load their save game, the difficulty would be set to easy again. I decided to leave it, as saving mid way through a game, changing difficulty, loading the save, and having to change the difficulty again is a minor inconvenience, and not a game breaking issue. Where as saving on hard and having to change the difficulty at launch every time sounds like a hassle. It will be left for now, but will be revisited if time allows. A config file could be used to store the difficulty setting, but feels like overkill for the scope of this project.
+
 # Dev notes
 
 order of things to implement
@@ -311,5 +345,4 @@ order of things to implement
 - enemy subclasses, e.g. rabbit, worm, etc.
 - battle system
 - player leveling system
-- difficulty feature
 - finalise readme for submitting

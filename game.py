@@ -30,6 +30,7 @@ class Game():
         """ Create the game and initialise its internal map, player. """
         self.setup()
         self.__parser = Parser()
+        self.__difficulty = "Easy"  # default difficulty level
 
     def setup(self):
         """ Create all the rooms and link their exits together. """
@@ -105,7 +106,7 @@ class Game():
         print("Something something, flavour text, jimmy's mum, get gnome, update later")
         print("Type 'help' if you need help.")
         print()
-        print(self.__current_room.get_long_description())
+        print(self.__current_room.get_long_description(self.__difficulty))
 
     def process_command(self, command):
         """ Given a command, process (that is: execute) the command.
@@ -172,6 +173,12 @@ class Game():
                 self.load_game()
             else:
                 print("Game not loaded.")
+        elif command_word == "Difficulty":
+            if not command.has_second_word():
+                print("Your current difficulty level is:", self.__difficulty)
+                print("To change the difficulty level, type 'Difficulty Easy' or 'Difficulty Hard'.")
+            else:
+                self.change_difficulty(command.get_second_word())
 
         
         
@@ -184,7 +191,7 @@ class Game():
         print("You are lost. You are alone. You wander")
         print("around at the university.")
         print()
-        print(self.__current_room.get_long_description())
+        print(self.__current_room.get_long_description(self.__difficulty))
         print()
         print("Your command words are:")
         self.__parser.show_commands()
@@ -219,7 +226,7 @@ class Game():
             self.__current_room = next_room
             
             self.__current_room.room_entered(self.__player)
-            print(self.__current_room.get_long_description())
+            print(self.__current_room.get_long_description(self.__difficulty))
             
     
     def move_to_room(self, room):
@@ -237,7 +244,7 @@ class Game():
         self.__current_room = room
         
         self.__current_room.room_entered(self.__player)
-        print(self.__current_room.get_long_description())
+        print(self.__current_room.get_long_description(self.__difficulty))
 
     def quit(self, command):
         """ "Quit" was entered. Check the rest of the command to see whether we really quit the game.
@@ -274,9 +281,21 @@ class Game():
         # if file is wrong type, return error message and don't crash the game
         if not isinstance(loaded_game, Game):
             raise TypeError("The save file does not contain a Game instance.")
-
+        
         # wipes and replaces all data within the game object with the loaded game data, restoring saved game state
         self.__dict__.clear()
         self.__dict__.update(loaded_game.__dict__)
         print("Game loaded.")
-        print(self.__current_room.get_long_description())
+        print(self.__current_room.get_long_description(self.__difficulty))
+    
+    def change_difficulty(self, command):
+        """ Changes the difficulty level of the game. """
+        if command in ["Easy", "Hard"]:
+            self.__difficulty = command
+            if command == "Easy":
+                print("Litte Jimmy needs some help getting around!")
+            else:
+                print("Jimmy is a big boy now, he can navigate the garden on his own!")
+            print("Difficulty changed!")
+        else:
+            print("That's not a difficulty!")

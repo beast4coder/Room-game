@@ -18,7 +18,7 @@ class CommandWords():
             "Fight",
             "Flee",
             #"Stats",
-            #"Difficulty",
+            "Difficulty",
         }
 
     def is_command(self, a_string):
